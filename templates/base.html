@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Control Center</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><aside class="sidebar"><div class="brand">DC<span>•</span></div><h2>Document Control</h2><nav>
+<a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('upload') }}">Upload Document</a><a href="{{ url_for('documents') }}">Document Register</a><a href="{{ url_for('export') }}">Export Excel Tracker</a>
+</nav><div class="side-note">Local prototype · Secure your company data</div></aside>
+<main><header><div><small>DOCUMENT MANAGEMENT SYSTEM</small><h1>{% block heading %}Workspace{% endblock %}</h1></div><a class="button" href="{{ url_for('upload') }}">＋ New Document</a></header>
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="flash">{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}</main></body></html>

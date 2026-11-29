@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block heading %}Document Control Dashboard{% endblock %}{% block content %}
+<section class="kpis"><div class="card"><span>Total Documents</span><strong>{{ total }}</strong></div><div class="card"><span>Open</span><strong>{{ open_count }}</strong></div><div class="card"><span>Closed</span><strong>{{ closed }}</strong></div><div class="card"><span>Pending Verification</span><strong>{{ pending }}</strong></div></section>
+<section class="panel"><div class="panel-head"><h2>Recently Added Documents</h2><a href="{{ url_for('documents') }}">View register →</a></div>
+{% if recent %}<div class="table-wrap"><table><thead><tr><th>Document No.</th><th>Title</th><th>Vendor</th><th>Revision</th><th>Approval</th><th>Closure</th></tr></thead><tbody>{% for d in recent %}<tr><td><a href="{{ url_for('detail',doc_id=d.id) }}">{{ d.document_no }}</a></td><td>{{ d.title or '—' }}</td><td>{{ d.vendor or '—' }}</td><td>{{ d.revision }}</td><td>{{ d.approval_status }}</td><td>{{ d.closure_status }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No documents yet. Upload a sample document to begin.</p>{% endif %}</section>
+{% endblock %}

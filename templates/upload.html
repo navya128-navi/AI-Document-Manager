@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block heading %}Upload & Register Document{% endblock %}{% block content %}
+<form id="uploadForm" class="panel form-grid" method="post" enctype="multipart/form-data">
+<div class="upload-box wide">
+  <label for="document">Upload a document for automatic recognition</label>
+  <input id="document" name="document" type="file" required accept=".pdf,.docx,.xlsx,.xlsm,.png,.jpg,.jpeg,.tif,.tiff">
+  <p class="muted">Upload a text PDF, scanned PDF, Word DOCX, Excel XLSX/XLSM, or a photo/scan (JPG/PNG/TIFF). The app extracts available text and suggests document details. Older .DOC files must be saved as .DOCX first. Scanned files need Tesseract OCR installed.</p>
+  <div id="recognitionStatus" class="muted" role="status" aria-live="polite">Waiting for a document…</div>
+</div>
+<div class="wide" id="recognitionMessage" style="display:none;padding:12px;border-radius:8px;background:#eef8ff;color:#164b70"></div>
+<label>Document Number<input name="document_no" placeholder="Generated automatically if not found"></label>
+<label>Vendor<input name="vendor" placeholder="Auto-detected when present"></label>
+<label>Document Title<input name="title" placeholder="Auto-detected from file"></label>
+<label>Document Type<input name="document_type" placeholder="Auto-detected"></label>
+<label>Revision<input name="revision" placeholder="Auto-detected"></label>
+<label>Project<input name="project" placeholder="Auto-detected when present"></label>
+<label>Received Date<input name="received_date" type="date"></label>
+<label>Approval Date<input name="approval_date" type="date"></label>
+<label>Approval Status<select name="approval_status"><option>Pending Verification</option><option>Under Review</option><option>Approved</option><option>Rejected</option></select><small class="muted">Workflow status must be confirmed by a person.</small></label>
+<label>Closure Status<select name="closure_status"><option>Open</option><option>Closed</option></select><small class="muted">Workflow status must be confirmed by a person.</small></label>
+<label class="wide">Description<textarea name="description" rows="3" placeholder="Auto-filled from document text when available"></textarea></label>
+<label class="wide">Hard Copy Location<input name="physical_location" placeholder="Optional – enter shelf, cabinet, room or file reference if a paper copy exists"></label>
+<div class="wide actions"><button class="button" type="submit">Save Document</button><a class="button secondary" href="{{ url_for('documents') }}">Cancel</a></div>
+</form>
+<script>
+(() => {
+ const fileInput = document.getElementById('document');
+ const status = document.getElementById('recognitionStatus');
+ const message = document.getElementById('recognitionMessage');
+ const form = document.getElementById('uploadForm');
+ const set = (name, value) => { const el = form.elements.namedItem(name); if (el && value && !el.value) el.value = value; else if (el && value) el.value = value; };
+ const toDate = value => {
+   if (!value) return '';
+   let m = value.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+   if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+   m = value.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+   if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+   return '';
+ };
+ fileInput.addEventListener('change', async () => {
+   if (!fileInput.files.length) return;
+   status.textContent = 'Reading document and recognizing fields…';
+   message.style.display = 'none';
+   const body = new FormData(); body.append('document', fileInput.files[0]);
+   try {
+     const response = await fetch('{{ url_for("analyze_upload") }}', {method:'POST', body});
+     const data = await response.json();
+     if (!response.ok) throw new Error(data.error || 'Could not analyze this file.');
+     ['document_no','title','vendor','project','revision','document_type','description'].forEach(k => set(k, data[k]));
+     const date = toDate(data.received_date); if (date) form.elements.namedItem('received_date').value = date;
+     status.textContent = data.text_found ? 'Recognition complete — suggested fields have been filled.' : 'Basic file details generated; readable text was not detected.';
+     message.textContent = data.recognition_note;
+     message.style.display = 'block';
+   } catch (err) { status.textContent = err.message; }
+ });
+})();
+</script>
+{% endblock %}
