@@ -9,13 +9,13 @@ from docx import Document as DocxDocument
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parent
-DB_PATH = ROOT / "documents.db"
+DB_PATH = Path(os.environ.get("DATABASE_PATH", ROOT / "documents.db"))
 STORAGE_ROOT = Path(os.environ.get("STORAGE_ROOT", ROOT / "storage"))
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".xlsm", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 STORAGE_ROOT.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "local-dev-only-change-before-deployment")
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "local-development-key-change-in-production"
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB upload limit
 
 def db():
@@ -330,4 +330,4 @@ def file_too_large(_error):
     return redirect(url_for("upload"))
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=False)
